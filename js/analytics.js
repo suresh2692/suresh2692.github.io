@@ -166,9 +166,12 @@ const Tracker = (() => {
         const payload = sanitizeSession();
         const endpoint = `${AnalyticsConfig.API_BASE.replace(/\/$/, '')}/collect`;
         const body = JSON.stringify(payload);
+        // text/plain is a CORS "simple" type: no preflight request, and sendBeacon accepts it
+        // cross-origin. The server parses the body as JSON whatever the type.
+        const contentType = 'text/plain;charset=UTF-8';
         if (navigator.sendBeacon && (isFinal || document.visibilityState === 'hidden')) {
             try {
-                const blob = new Blob([body], { type: 'application/json' });
+                const blob = new Blob([body], { type: contentType });
                 navigator.sendBeacon(endpoint, blob);
             } catch (error) {
                 console.error('sendBeacon failed', error);
@@ -177,7 +180,7 @@ const Tracker = (() => {
         }
         fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': contentType },
             body,
             keepalive: isFinal
         }).catch(() => {});
