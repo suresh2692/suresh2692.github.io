@@ -1,146 +1,217 @@
+// Analytics storage: one SQLite row per visit, kept indefinitely.
+//
+// The browser re-sends its whole session every 15 seconds and on every click, so
+// rows are upserted by sessionId: a visit is counted once however often it syncs.
+// Uses Node's built-in node:sqlite (Node 22.13+), so the server has no npm dependencies.
+
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { DatabaseSync } = require('node:sqlite');
 
-const DATA_FILE = path.join(__dirname, '..', 'data', 'analytics-store.json');
-const SECRET = process.env.ANALYTICS_ENCRYPTION_KEY || 'suresh-portfolio-analytics-secret-key-2026';
-const KEY = crypto.createHash('sha256').update(SECRET).digest();
-const ALGORITHM = 'aes-256-gcm';
+const DB_PATH = process.env.ANALYTICS_DB_PATH || path.join(__dirname, '..', 'data', 'analytics.db');
+const TIMELINE_HOURS = 7 * 24;
+const HOUR = 60 * 60 * 1000;
 
-const ensureFile = () => {
-    if (!fs.existsSync(DATA_FILE)) {
-        fs.writeFileSync(DATA_FILE, '', 'utf8');
-    }
-};
+const SESSION_ID = /^[A-Za-z0-9-]{8,64}$/;
+const SECTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const SCREEN_SIZE = /^\d{1,5}x\d{1,5}$/;
 
-const encryptData = (payload) => {
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv(ALGORITHM, KEY, iv);
-    const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
-    const authTag = cipher.getAuthTag();
-    return Buffer.concat([iv, authTag, encrypted]).toString('base64');
-};
+let db = null;
+let statements = null;
 
-const decryptData = (payload) => {
-    const buffer = Buffer.from(payload, 'base64');
-    const iv = buffer.subarray(0, 12);
-    const authTag = buffer.subarray(12, 28);
-    const encrypted = buffer.subarray(28);
-    const decipher = crypto.createDecipheriv(ALGORITHM, KEY, iv);
-    decipher.setAuthTag(authTag);
-    const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
-    return JSON.parse(decrypted);
-};
-
-const readAnalytics = () => {
-    ensureFile();
-    const raw = fs.readFileSync(DATA_FILE, 'utf8').trim();
-    if (!raw) return [];
-    try {
-        return decryptData(raw);
-    } catch (error) {
-        try {
-            return JSON.parse(raw);
-        } catch (parseError) {
-            console.error('Unable to parse analytics store', parseError);
-            return [];
-        }
-    }
-};
-
-const writeAnalytics = (sessions) => {
-    ensureFile();
-    const payload = encryptData(sessions);
-    fs.writeFileSync(DATA_FILE, payload, 'utf8');
-};
-
-const sanitizeSession = (session = {}) => ({
-    sessionId: session.sessionId || crypto.randomUUID(),
-    startTime: session.startTime || Date.now(),
-    endTime: session.endTime || Date.now(),
-    page: session.page || '/',
-    scrollDepth: Number(session.scrollDepth || 0),
-    timeOnScreen: Number(session.timeOnScreen || 0),
-    clicks: Array.isArray(session.clicks) ? session.clicks.slice(-100) : [],
-    sections: typeof session.sections === 'object' && session.sections !== null ? session.sections : {},
-    events: Array.isArray(session.events) ? session.events.slice(-200) : [],
-    deviceInfo: session.deviceInfo || {}
-});
-
-const appendSession = (session) => {
-    const sessions = readAnalytics();
-    sessions.push(sanitizeSession(session));
-    if (sessions.length > 1000) {
-        sessions.shift();
-    }
-    writeAnalytics(sessions);
-    return sessions;
-};
-
-const summarizeAnalytics = (sessions = readAnalytics()) => {
-    if (!sessions.length) {
-        return {
-            sessions: 0,
-            avgTimeOnScreen: 0,
-            avgScrollDepth: 0,
-            totalClicks: 0,
-            screenSizes: {},
-            clickTargets: {},
-            sections: {},
-            timeline: {}
-        };
-    }
-
-    const acc = {
-        totalTime: 0,
-        totalScroll: 0,
-        totalClicks: 0,
-        screenSizes: {},
-        clickTargets: {},
-        sections: {},
-        timeline: {}
+const open = () => {
+    if (db) return db;
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+    db = new DatabaseSync(DB_PATH);
+    db.exec(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
+        PRAGMA busy_timeout = 5000;
+        CREATE TABLE IF NOT EXISTS sessions (
+            session_id     TEXT PRIMARY KEY,
+            page           TEXT NOT NULL,
+            start_time     INTEGER NOT NULL,
+            end_time       INTEGER,
+            first_seen     INTEGER NOT NULL,
+            last_seen      INTEGER NOT NULL,
+            time_on_screen INTEGER NOT NULL DEFAULT 0,
+            scroll_depth   INTEGER NOT NULL DEFAULT 0,
+            screen_size    TEXT NOT NULL DEFAULT 'unknown',
+            data           TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS sessions_first_seen ON sessions (first_seen);
+    `);
+    statements = {
+        upsert: db.prepare(`
+            INSERT INTO sessions (session_id, page, start_time, end_time, first_seen, last_seen,
+                                  time_on_screen, scroll_depth, screen_size, data)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (session_id) DO UPDATE SET
+                end_time       = excluded.end_time,
+                last_seen      = excluded.last_seen,
+                time_on_screen = MAX(sessions.time_on_screen, excluded.time_on_screen),
+                scroll_depth   = MAX(sessions.scroll_depth, excluded.scroll_depth),
+                data           = excluded.data
+        `),
+        all: db.prepare('SELECT time_on_screen, scroll_depth, screen_size, first_seen, data FROM sessions'),
+        ping: db.prepare('SELECT 1 AS ok'),
     };
+    return db;
+};
 
-    sessions.forEach((session) => {
-        acc.totalTime += session.timeOnScreen || 0;
-        acc.totalScroll += session.scrollDepth || 0;
-        acc.totalClicks += (session.clicks || []).length;
+const close = () => {
+    if (db) {
+        db.close();
+        db = null;
+        statements = null;
+    }
+};
 
-        const size = session.deviceInfo?.screenSize || 'unknown';
-        acc.screenSizes[size] = (acc.screenSizes[size] || 0) + 1;
+const clampInt = (value, min, max) => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return min;
+    return Math.min(max, Math.max(min, n));
+};
 
-        (session.clicks || []).forEach((click) => {
-            const label = `${click.target}${click.text ? ` (${click.text.trim()})` : ''}`;
-            acc.clickTargets[label] = (acc.clickTargets[label] || 0) + 1;
-        });
+const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
 
-        Object.entries(session.sections || {}).forEach(([key, value]) => {
-            const store = acc.sections[key] || { time: 0, enters: 0 };
-            store.time += value.time || 0;
-            store.enters += value.enters || 0;
-            acc.sections[key] = store;
-        });
+class ValidationError extends Error {}
 
-        const hourKey = new Date(session.endTime || session.startTime).toISOString().slice(0, 13);
-        acc.timeline[hourKey] = (acc.timeline[hourKey] || 0) + 1;
-    });
+// Everything here is written by anonymous visitors on the public internet:
+// keep only known fields, with bounded sizes.
+const sanitizeSession = (session) => {
+    if (!session || typeof session !== 'object' || Array.isArray(session)) {
+        throw new ValidationError('payload must be an object');
+    }
+    if (typeof session.sessionId !== 'string' || !SESSION_ID.test(session.sessionId)) {
+        throw new ValidationError('invalid sessionId');
+    }
+    const maxTime = Date.now() + HOUR;
+    const clicks = Array.isArray(session.clicks) ? session.clicks.slice(-100) : [];
+    const events = Array.isArray(session.events) ? session.events.slice(-200) : [];
+    const sections = session.sections && typeof session.sections === 'object' && !Array.isArray(session.sections)
+        ? Object.entries(session.sections).filter(([key]) => SECTION_ID.test(key)).slice(0, 30)
+        : [];
+    const device = session.deviceInfo && typeof session.deviceInfo === 'object' ? session.deviceInfo : {};
+    const screenSize = SCREEN_SIZE.test(text(device.screenSize, 11)) ? device.screenSize : 'unknown';
 
     return {
-        sessions: sessions.length,
-        avgTimeOnScreen: Math.round(acc.totalTime / sessions.length),
-        avgScrollDepth: Math.round(acc.totalScroll / sessions.length),
-        totalClicks: acc.totalClicks,
-        screenSizes: acc.screenSizes,
-        clickTargets: acc.clickTargets,
-        sections: acc.sections,
-        timeline: acc.timeline
+        sessionId: session.sessionId,
+        page: text(session.page, 200) || '/',
+        startTime: clampInt(session.startTime, 0, maxTime),
+        endTime: session.endTime ? clampInt(session.endTime, 0, maxTime) : null,
+        timeOnScreen: clampInt(session.timeOnScreen, 0, 24 * 60 * 60),
+        scrollDepth: clampInt(session.scrollDepth, 0, 100),
+        screenSize,
+        clicks: clicks.filter((c) => c && typeof c === 'object').map((c) => ({
+            x: clampInt(c.x, 0, 100000),
+            y: clampInt(c.y, 0, 100000),
+            target: text(c.target, 32),
+            text: text(c.text, 60),
+            timestamp: clampInt(c.timestamp, 0, maxTime),
+        })),
+        sections: Object.fromEntries(sections.map(([key, value]) => [key, {
+            time: clampInt(value && value.time, 0, 24 * 60 * 60),
+            enters: clampInt(value && value.enters, 0, 100000),
+        }])),
+        events: events.filter((e) => e && typeof e === 'object').map((e) => ({
+            type: text(e.type, 32),
+            timestamp: clampInt(e.timestamp, 0, maxTime),
+            label: text(e.label, 60),
+        })),
+        deviceInfo: {
+            userAgent: text(device.userAgent, 300),
+            screenSize,
+            language: text(device.language, 35),
+            platform: text(device.platform, 50),
+        },
+    };
+};
+
+const upsertSession = (payload) => {
+    open();
+    const s = sanitizeSession(payload);
+    const now = Date.now();
+    statements.upsert.run(
+        s.sessionId, s.page, s.startTime || now, s.endTime, now, now,
+        s.timeOnScreen, s.scrollDepth, s.screenSize,
+        JSON.stringify({ clicks: s.clicks, sections: s.sections, events: s.events, deviceInfo: s.deviceInfo }),
+    );
+    return s.sessionId;
+};
+
+const ping = () => {
+    open();
+    return statements.ping.get().ok === 1;
+};
+
+const increment = (map, key, by = 1) => map.set(key, (map.get(key) || 0) + by);
+
+// Same shape the dashboard (insights.html) and the weekly report already read.
+// `timeline` covers the last 7 days by hour (UTC); `daily` covers all time by UTC day.
+const summarizeAnalytics = () => {
+    open();
+    const rows = statements.all.all();
+    const timelineStart = Date.now() - TIMELINE_HOURS * HOUR;
+    const screenSizes = new Map();
+    const clickTargets = new Map();
+    const sections = new Map();
+    const timeline = new Map();
+    const daily = new Map();
+    let totalTime = 0;
+    let totalScroll = 0;
+    let totalClicks = 0;
+    let firstSeen = null;
+
+    for (const row of rows) {
+        totalTime += row.time_on_screen;
+        totalScroll += row.scroll_depth;
+        increment(screenSizes, row.screen_size);
+        if (firstSeen === null || row.first_seen < firstSeen) firstSeen = row.first_seen;
+
+        let data = {};
+        try {
+            data = JSON.parse(row.data);
+        } catch {
+            data = {};
+        }
+        for (const click of data.clicks || []) {
+            totalClicks += 1;
+            increment(clickTargets, `${click.target}${click.text ? ` (${click.text.trim()})` : ''}`);
+        }
+        for (const [key, value] of Object.entries(data.sections || {})) {
+            const entry = sections.get(key) || { time: 0, enters: 0 };
+            entry.time += value.time || 0;
+            entry.enters += value.enters || 0;
+            sections.set(key, entry);
+        }
+
+        const iso = new Date(row.first_seen).toISOString();
+        increment(daily, iso.slice(0, 10));
+        if (row.first_seen >= timelineStart) increment(timeline, iso.slice(0, 13));
+    }
+
+    const count = rows.length;
+    return {
+        sessions: count,
+        avgTimeOnScreen: count ? Math.round(totalTime / count) : 0,
+        avgScrollDepth: count ? Math.round(totalScroll / count) : 0,
+        totalClicks,
+        screenSizes: Object.fromEntries(screenSizes),
+        clickTargets: Object.fromEntries(clickTargets),
+        sections: Object.fromEntries(sections),
+        timeline: Object.fromEntries(timeline),
+        daily: Object.fromEntries(daily),
+        since: firstSeen ? new Date(firstSeen).toISOString() : null,
+        generatedAt: new Date().toISOString(),
     };
 };
 
 module.exports = {
-    DATA_FILE,
-    readAnalytics,
-    writeAnalytics,
-    appendSession,
-    summarizeAnalytics
+    DB_PATH,
+    ValidationError,
+    upsertSession,
+    summarizeAnalytics,
+    ping,
+    close,
 };

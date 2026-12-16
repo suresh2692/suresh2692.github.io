@@ -23,16 +23,21 @@ const formatDuration = (seconds = 0) => {
     return `${mins}m ${secs}s`;
 };
 
+// Labels come from anonymous visitors (click text), so escape them before putting them in HTML.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[ch]));
+
 const buildHtmlReport = (summary) => {
     const sectionRows = Object.entries(summary.sections || {})
         .sort((a, b) => (b[1].time || 0) - (a[1].time || 0))
         .slice(0, 5)
-        .map(([key, value]) => `<li><strong>${key}</strong>: ${formatDuration(value.time || 0)} across ${value.enters || 0} visits</li>`) || [];
+        .map(([key, value]) => `<li><strong>${escapeHtml(key)}</strong>: ${formatDuration(value.time || 0)} across ${value.enters || 0} visits</li>`) || [];
 
     const clickRows = Object.entries(summary.clickTargets || {})
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5)
-        .map(([key, value]) => `<li>${key} — ${value} clicks</li>`);
+        .map(([key, value]) => `<li>${escapeHtml(key)} — ${value} clicks</li>`);
 
     return `
         <h2>Weekly Analytics Snapshot</h2>

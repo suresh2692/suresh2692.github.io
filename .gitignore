@@ -1,0 +1,4 @@
+# Local analytics database (the real one lives on the home server)
+data/*.db
+data/*.db-wal
+data/*.db-shm
