@@ -73,7 +73,8 @@
 
     <main class="container">
         <h1 class="section-title" style="margin-top: 0;">Analytics Dashboard</h1>
-        
+        <p class="metric-subtle" id="dataSource"></p>
+
         <div class="dashboard">
             <!-- Key Metrics -->
             <div class="card">
@@ -126,7 +127,8 @@
     </main>
 
     <script>
-        window.ANALYTICS_ENDPOINT = window.ANALYTICS_ENDPOINT || 'http://localhost:4000';
+        // Analytics API on the home server, published through Tailscale Funnel (see deploy/).
+        window.ANALYTICS_ENDPOINT = window.ANALYTICS_ENDPOINT || 'https://lenovo.laperm-gila.ts.net';
     </script>
     <script src="js/analytics.js"></script>
     <script>
@@ -289,11 +291,17 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             let summary = null;
+            const source = document.getElementById('dataSource');
             try {
                 summary = await fetchFromApi();
+                source.textContent = summary.since
+                    ? `All visitors since ${new Date(summary.since).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}`
+                    : 'All visitors';
+                if (!summary.sessions) summary = null;
             } catch (error) {
                 const fallbackSessions = SecureStorage.load();
                 summary = aggregateSessions(fallbackSessions);
+                source.textContent = 'Analytics server unreachable: showing only visits from this browser.';
             }
             hydrateDashboard(summary);
         });

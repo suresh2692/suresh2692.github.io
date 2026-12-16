@@ -120,7 +120,8 @@
         </footer>
     </main>
     <script>
-        window.ANALYTICS_ENDPOINT = window.ANALYTICS_ENDPOINT || '';
+        // Analytics API on the home server, published through Tailscale Funnel (see deploy/).
+        window.ANALYTICS_ENDPOINT = window.ANALYTICS_ENDPOINT || 'https://lenovo.laperm-gila.ts.net';
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" integrity="sha512-GO/J9HkWdW0pP4G7sq+bnoMx29Z8b75sTK8Ojix3YjrcQii33t6FBX1XhPmMu4t8Wc0u6w6dZ7zK6Y0C2hcK4w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="js/analytics.js"></script>
