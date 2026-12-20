@@ -1,11 +1,16 @@
 # Analytics API on the home K3s server (`lenovo`). Deploy with deploy/deploy.sh.
 #
-# The code is not baked into an image: deploy.sh puts server/analytics-server.js and
-# shared/analyticsStore.js into the ConfigMap `analytics-code`, which runs on stock Node.
+# The code is not baked into an image: deploy.sh puts server/analytics-server.js,
+# shared/analyticsStore.js and shared/summaryV2.js into the ConfigMap `analytics-code`,
+# which runs on stock Node.
 #
 # Exposure: the pod's port is published on the host's loopback only (127.0.0.1:4000).
 # Tailscale Funnel on the host (`tailscale funnel --bg 4000`) is the only public way in.
 # No Service or Ingress, so the API is not on the LAN or any other host port.
+#
+# Containment: the NetworkPolicy below lets the pod answer on 4000 and blocks every connection
+# it would start (LAN, tailnet, router, Kubernetes API, internet). It never needs one, so code
+# injected through the public API couldn't reach the home network from here.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -87,6 +92,7 @@ spec:
               cpu: 20m
               memory: 48Mi
             limits:
+              cpu: 500m      # a request flood can't take more than half a core of the laptop
               memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
@@ -103,6 +109,10 @@ spec:
               mountPath: /app/shared/analyticsStore.js
               subPath: analyticsStore.js
               readOnly: true
+            - name: code
+              mountPath: /app/shared/summaryV2.js
+              subPath: summaryV2.js
+              readOnly: true
             - name: data
               mountPath: /data
             - name: tmp
@@ -117,3 +127,19 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi
+---
+# Enforced by K3s's built-in network policy controller (kube-router). Replies to accepted
+# connections still flow; only connections the pod starts are dropped.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: analytics-lockdown
+  namespace: analytics
+spec:
+  podSelector: {}          # every pod in this namespace
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:               # from anywhere (Funnel via the host, kubelet probes), port 4000 only
+        - protocol: TCP
+          port: 4000
+  egress: []               # nothing: no DNS, no LAN, no tailnet, no internet
