@@ -1,8 +1,9 @@
 // Analytics API for the portfolio site. No npm dependencies: node:http + node:sqlite.
 //
-//   POST /collect   one visit's session snapshot (upserted by sessionId)
-//   GET  /metrics   aggregated summary for insights.html
-//   GET  /health    liveness/readiness
+//   POST /collect      one visit's session snapshot (upserted by sessionId)
+//   GET  /v2/summary   ?range=24h|7d|30d|90d|all&tz=Asia/Kolkata: the Live stats page (insights.html)
+//   GET  /metrics      all-time totals in the old shape (scripts/weeklyReport.js still reads it)
+//   GET  /health       liveness/readiness
 //
 // Settings (environment):
 //   ANALYTICS_PORT             default 4000
@@ -14,7 +15,8 @@
 //                              the client IP is then the last X-Forwarded-For entry
 
 const http = require('http');
-const { upsertSession, summarizeAnalytics, ping, close, ValidationError, DB_PATH } = require('../shared/analyticsStore');
+const { upsertSession, summarizeAnalytics, summarizeRange, ping, close, ValidationError, DB_PATH } = require('../shared/analyticsStore');
+const { RANGES, TZ } = require('../shared/summaryV2');
 
 const PORT = Number(process.env.ANALYTICS_PORT || 4000);
 const HOST = process.env.ANALYTICS_HOST || '0.0.0.0';
@@ -29,6 +31,7 @@ const METRICS_CACHE_MS = 30 * 1000;
 
 const rateWindows = new Map();
 let metricsCache = { at: 0, body: null };
+const summaryCache = new Map();   // range -> { at, body }: at most one entry per range
 
 const clientIp = (req) => {
     if (TRUST_PROXY) {
@@ -138,11 +141,25 @@ const handleMetrics = (req, res) => {
     return send(req, res, 200, metricsCache.body);
 };
 
+const handleSummary = (req, res, params) => {
+    const range = params.get('range') || '30d';
+    const tz = params.get('tz') || TZ;
+    if (!RANGES.includes(range)) return send(req, res, 400, { error: `range must be one of ${RANGES.join(', ')}` });
+    if (tz !== TZ) return send(req, res, 400, { error: `tz must be ${TZ}` });
+    const now = Date.now();
+    const cached = summaryCache.get(range);
+    if (cached && now - cached.at <= METRICS_CACHE_MS) return send(req, res, 200, cached.body);
+    const body = JSON.stringify(summarizeRange(range, now));
+    summaryCache.set(range, { at: now, body });
+    return send(req, res, 200, body);
+};
+
 const server = http.createServer(async (req, res) => {
-    const { pathname } = new URL(req.url, 'http://localhost');
+    const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     try {
         if (req.method === 'OPTIONS') return send(req, res, 204);
         if (pathname === '/collect' && req.method === 'POST') return await handleCollect(req, res);
+        if (pathname === '/v2/summary' && req.method === 'GET') return handleSummary(req, res, searchParams);
         if (pathname === '/metrics' && req.method === 'GET') return handleMetrics(req, res);
         if (pathname === '/health' && req.method === 'GET') {
             return send(req, res, 200, { status: ping() ? 'ok' : 'degraded', timestamp: new Date().toISOString() });

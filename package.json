@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start:analytics": "node server/analytics-server.js",
-    "report": "node scripts/weeklyReport.js --now"
+    "report": "node scripts/weeklyReport.js --now",
+    "test": "node --test 'test/*.test.js'"
   },
   "dependencies": {
     "cors": "^2.8.5",

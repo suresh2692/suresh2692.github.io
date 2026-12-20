@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="10" y="10" width="50" height="50" fill="#111111"/>
+  <rect x="4" y="4" width="50" height="50" fill="#ffd60a" stroke="#111111" stroke-width="5"/>
+  <text x="29" y="40" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#111111">SK</text>
+</svg>

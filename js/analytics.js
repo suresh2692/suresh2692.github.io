@@ -15,11 +15,24 @@ const cryptoOrFallback = () => {
     return 'sess-' + Math.random().toString(36).substring(2, 11);
 };
 
+// The referring site's hostname only, never the full URL. '' when there is none, or when
+// the visitor came from another page of this site.
+const referrerHost = () => {
+    try {
+        if (!document.referrer) return '';
+        const url = new URL(document.referrer);
+        return url.host === window.location.host ? '' : url.hostname.toLowerCase();
+    } catch (error) {
+        return '';
+    }
+};
+
 const baseSession = () => ({
     sessionId: cryptoOrFallback(),
     startTime: Date.now(),
     endTime: null,
     page: window.location.pathname,
+    referrer: referrerHost(),
     clicks: [],
     scrollDepth: 0,
     timeOnScreen: 0,
@@ -29,7 +42,9 @@ const baseSession = () => ({
         userAgent: navigator.userAgent,
         screenSize: `${window.innerWidth}x${window.innerHeight}`,
         language: navigator.language,
-        platform: navigator.platform
+        platform: navigator.platform,
+        // Brave's user agent is identical to Chrome's; this is the only way to tell them apart.
+        ...(navigator.brave ? { brave: true } : {})
     }
 });
 
@@ -110,6 +125,10 @@ const Tracker = (() => {
             text: event.target.innerText ? event.target.innerText.substring(0, 60) : '',
             timestamp: Date.now()
         };
+        // Post and contact links carry data-track="post:…" / "contact:…", so a click anywhere
+        // on the card (image, title, icon) is attributed to the right link.
+        const tracked = event.target.closest ? event.target.closest('[data-track]') : null;
+        if (tracked) payload.track = tracked.dataset.track;
         currentSession.clicks.push(payload);
         if (currentSession.clicks.length > 100) {
             currentSession.clicks.shift();
