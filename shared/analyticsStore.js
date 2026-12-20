@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
+const summaryV2 = require('./summaryV2');
 
 const DB_PATH = process.env.ANALYTICS_DB_PATH || path.join(__dirname, '..', 'data', 'analytics.db');
 const TIMELINE_HOURS = 7 * 24;
@@ -15,6 +16,8 @@ const HOUR = 60 * 60 * 1000;
 const SESSION_ID = /^[A-Za-z0-9-]{8,64}$/;
 const SECTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SCREEN_SIZE = /^\d{1,5}x\d{1,5}$/;
+const HOSTNAME = /^[a-z0-9.-]{1,253}$/;
+const TRACK_KEY = /^(post|contact):[a-z0-9-]{1,60}$/;
 
 let db = null;
 let statements = null;
@@ -54,6 +57,13 @@ const open = () => {
                 data           = excluded.data
         `),
         all: db.prepare('SELECT time_on_screen, scroll_depth, screen_size, first_seen, data FROM sessions'),
+        since: db.prepare('SELECT time_on_screen, scroll_depth, screen_size, first_seen, data FROM sessions WHERE first_seen >= ?'),
+        // First visit ever, and the first one recorded with a referrer field ('' counts: it means direct).
+        bounds: db.prepare(`
+            SELECT MIN(first_seen) AS first,
+                   MIN(CASE WHEN json_extract(data, '$.referrer') IS NOT NULL THEN first_seen END) AS referrerFirst
+            FROM sessions
+        `),
         ping: db.prepare('SELECT 1 AS ok'),
     };
     return db;
@@ -94,8 +104,13 @@ const sanitizeSession = (session) => {
         : [];
     const device = session.deviceInfo && typeof session.deviceInfo === 'object' ? session.deviceInfo : {};
     const screenSize = SCREEN_SIZE.test(text(device.screenSize, 11)) ? device.screenSize : 'unknown';
+    // Referrer: the referring site's hostname only ('' = none). Left out entirely by trackers
+    // older than the field, so those visits count as "unknown", not "direct".
+    const referrer = typeof session.referrer === 'string'
+        ? (HOSTNAME.test(session.referrer.toLowerCase()) ? session.referrer.toLowerCase() : '')
+        : undefined;
 
-    return {
+    const clean = {
         sessionId: session.sessionId,
         page: text(session.page, 200) || '/',
         startTime: clampInt(session.startTime, 0, maxTime),
@@ -109,6 +124,7 @@ const sanitizeSession = (session) => {
             target: text(c.target, 32),
             text: text(c.text, 60),
             timestamp: clampInt(c.timestamp, 0, maxTime),
+            ...(TRACK_KEY.test(text(c.track, 70)) ? { track: c.track } : {}),
         })),
         sections: Object.fromEntries(sections.map(([key, value]) => [key, {
             time: clampInt(value && value.time, 0, 24 * 60 * 60),
@@ -124,8 +140,11 @@ const sanitizeSession = (session) => {
             screenSize,
             language: text(device.language, 35),
             platform: text(device.platform, 50),
+            ...(device.brave === true ? { brave: true } : {}),
         },
     };
+    if (referrer !== undefined) clean.referrer = referrer;
+    return clean;
 };
 
 const upsertSession = (payload) => {
@@ -135,7 +154,10 @@ const upsertSession = (payload) => {
     statements.upsert.run(
         s.sessionId, s.page, s.startTime || now, s.endTime, now, now,
         s.timeOnScreen, s.scrollDepth, s.screenSize,
-        JSON.stringify({ clicks: s.clicks, sections: s.sections, events: s.events, deviceInfo: s.deviceInfo }),
+        JSON.stringify({
+            clicks: s.clicks, sections: s.sections, events: s.events, deviceInfo: s.deviceInfo,
+            ...(s.referrer !== undefined ? { referrer: s.referrer } : {}),
+        }),
     );
     return s.sessionId;
 };
@@ -207,11 +229,21 @@ const summarizeAnalytics = () => {
     };
 };
 
+// GET /v2/summary for one range (see shared/summaryV2.js). Reads only the rows the range
+// and the period before it need.
+const summarizeRange = (range, now = Date.now()) => {
+    open();
+    const { first, referrerFirst } = statements.bounds.get();
+    const rows = statements.since.all(summaryV2.rowsFrom(range, now, first ?? null));
+    return summaryV2.summarize(rows, { range, now, first: first ?? null, referrerSince: referrerFirst ?? null });
+};
+
 module.exports = {
     DB_PATH,
     ValidationError,
     upsertSession,
     summarizeAnalytics,
+    summarizeRange,
     ping,
     close,
 };
