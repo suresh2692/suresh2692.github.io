@@ -2,126 +2,233 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suresh Kumar</title>
-    <link rel="stylesheet" href="styles.css" type="text/css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suresh Kumar · AI Engineer</title>
+    <meta name="description" content="Suresh Kumar is an AI engineer building production AI systems: LLM-powered generative AI, real-time analytics, cloud-native platforms and MLOps.">
+    <meta property="og:title" content="Suresh Kumar · AI Engineer">
+    <meta property="og:description" content="Production AI systems: LLM-powered generative AI, real-time analytics, cloud-native platforms and MLOps.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://suresh2692.github.io/">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <nav class="main-nav">
-        <ul>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#contact">Contact</a></li>
-            <li><a href="insights.html" class="insights-link">Insights</a></li>
-        </ul>
-    </nav>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <main class="container">
-        <section id="about" class="hero">
-            <h1>Suresh Kumar</h1>
-            <div class="bio interactive-card">
-                <h2>Lead AI Engineer</h2>
+    <header class="site-nav">
+        <nav class="nav-inner" aria-label="Main">
+            <a class="brand" href="#about" aria-label="Suresh Kumar, back to top">SK</a>
+            <ul class="nav-links">
+                <li class="nav-about"><a href="#about">About</a></li>
+                <li><a href="#projects">Writing</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <a href="insights.html" class="nav-stats">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <svg class="stats-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 14.5v-6h3v6h-3Zm5 0v-13h3v13h-3Zm5 0v-9h3v9h-3Z" fill="currentColor"/></svg>
+                        <span>Live stats</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
 
-                <p class="bio-summary">I curently work as a Lead Data Scientist with over a decade of experience building scalable AI systems and bringing machine learning solutions into production.</p>
-                <p class="bio-summary">I enjoy working on LLM-powered generative AI, real-time analytics, and cloud-native platforms. I’ve helped design end-to-end AI systems—from MLOps and deployment to explainability—and I’m especially passionate about turning complex AI ideas into practical, business-friendly products and smart automation.</p>
+    <main id="main" class="container">
+        <section id="about" class="hero" aria-labelledby="hero-name">
+            <p class="eyebrow mono-label"><mark>AI Engineer</mark></p>
+            <h1 id="hero-name">Suresh Kumar</h1>
 
-                <div class="bio-focus">
-                    <span class="bio-pill">LLM-powered Gen AI</span>
-                    <span class="bio-pill">Real-time Analytics</span>
-                    <span class="bio-pill">Cloud-native Platforms</span>
-                    <span class="bio-pill">MLOps & Explainability</span>
+            <div class="hero-grid">
+                <div class="bio card">
+                    <p class="bio-lead">I’m an AI engineer with more than ten years of experience building machine learning systems and running them in production.</p>
+                    <p>Most of my work today is LLM-powered generative AI, real-time analytics and the cloud-native platforms underneath them. I design these systems end to end, from data and models through MLOps and deployment to explainability, so their results can be trusted and acted on.</p>
+                    <p>What I enjoy most is turning complex AI ideas into practical products and automation that businesses can use. I write about what I learn along the way, from Kubernetes and Docker to FastAPI and LLM agents.</p>
+                    <ul class="tags" aria-label="Focus areas">
+                        <li class="mono-label">LLM-powered Gen AI</li>
+                        <li class="mono-label">Real-time Analytics</li>
+                        <li class="mono-label">Cloud-native Platforms</li>
+                        <li class="mono-label">MLOps &amp; Explainability</li>
+                    </ul>
                 </div>
-                
-                <div class="preferences">
-                     <p>PS : I choose <a href="https://brave.com/" class="subtle-link">Brave</a> over <a href="https://www.google.com/chrome/" class="subtle-link">Chrome</a></p>
-                </div>
 
-                <div class="cta-row">
-                    <a href="insights.html" class="btn insights-cta">View Insights</a>
+                <div class="hero-actions">
+                    <a class="btn btn--primary" href="#contact">Get in touch <span aria-hidden="true">→</span></a>
+                    <a class="btn" href="#projects">Read my writing <span aria-hidden="true">→</span></a>
+                    <a class="btn btn--stats" href="insights.html">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span class="btn-label">
+                            <svg class="stats-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 14.5v-6h3v6h-3Zm5 0v-13h3v13h-3Zm5 0v-9h3v9h-3Z" fill="currentColor"/></svg>
+                            Live stats
+                        </span>
+                        <span aria-hidden="true">→</span>
+                    </a>
                 </div>
             </div>
         </section>
 
-        <section id="projects">
-            <h2 class="section-title">Medium Blogs</h2>
-            <div id="projects-grid" class="content-grid projects-grid">
-                <!-- Blog posts to be populated here by JS -->
+        <section id="projects" class="section" aria-labelledby="writing-title">
+            <div class="section-head">
+                <h2 id="writing-title" class="section-title"><span>Writing</span></h2>
+                <a class="link-arrow" href="https://medium.com/@suresh2692" target="_blank" rel="noopener">All posts on Medium ↗<span class="sr-only"> (opens in new tab)</span></a>
             </div>
+
+            <ul class="post-grid">
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/simplified-debugging-for-fastapi-in-docker-using-vs-code-no-more-exposed-ports-or-extra-debug-code-9ca75dacc395" target="_blank" rel="noopener" data-track="post:fastapi-docker-debugging">
+                        <span class="post-cover post-cover--type" data-tone="ink" aria-hidden="true"><small>Debugging</small>FastAPI in Docker</span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2025-10-14">14 Oct 2025</time> · Medium</span>
+                            <span class="post-title">Simplified Debugging for FastAPI in Docker</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/llm-chatbot-series-part-2-7efd5b31daab" target="_blank" rel="noopener" data-track="post:llm-chatbot-part-2">
+                        <span class="post-cover post-cover--type" data-tone="blue" aria-hidden="true"><small>Part 2</small>LLM Chatbot Series</span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2025-07-18">18 Jul 2025</time> · Medium</span>
+                            <span class="post-title">LLM Chatbot Series — Part 2: Baseline for Prompts</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/llm-chatbot-part-1-f0b547fab1fa" target="_blank" rel="noopener" data-track="post:llm-chatbot-part-1">
+                        <span class="post-cover post-cover--type" data-tone="pink" aria-hidden="true"><small>Part 1</small>LLM Chatbot Series</span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2025-07-17">17 Jul 2025</time> · Medium</span>
+                            <span class="post-title">LLM Chatbot Series — Part 1: What Is an AI Agent?</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/fastapi-in-action-seamlessly-deploy-and-scale-multiple-ml-models-in-production-d688f92ff8ce" target="_blank" rel="noopener" data-track="post:fastapi-in-action">
+                        <span class="post-cover post-cover--type" data-tone="yellow" aria-hidden="true"><small>ML in production</small>FastAPI in Action</span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2025-01-10">10 Jan 2025</time> · Medium</span>
+                            <span class="post-title">FastAPI in Action: Seamlessly Deploy ML Models</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/kubernetes-architecture-f7c254cae9cf" target="_blank" rel="noopener" data-track="post:kubernetes-architecture">
+                        <span class="post-cover"><img src="https://miro.medium.com/v2/resize:fill:640:360/1*-Vm_rWA-I5UPT-f36EvqFg.png" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2024-09-11">11 Sep 2024</time> · Medium</span>
+                            <span class="post-title">Kubernetes Architecture: High Level Components</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="post-card" href="https://medium.com/@suresh2692/docker-to-kubernetes-a-visual-guide-to-translating-docker-components-in-kubernetes-f8df5db2ef88" target="_blank" rel="noopener" data-track="post:docker-to-kubernetes">
+                        <span class="post-cover"><img src="https://miro.medium.com/v2/resize:fill:640:360/1*LNBD7-DmqFtXntZQsr9yYg.png" alt="" width="640" height="360" loading="lazy" decoding="async"></span>
+                        <span class="post-body">
+                            <span class="post-meta mono-label"><time datetime="2024-08-24">24 Aug 2024</time> · Medium</span>
+                            <span class="post-title">Docker to Kubernetes: A Visual Guide</span>
+                            <span class="post-arrow" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+            </ul>
         </section>
 
-        <section id="contact">
-            <h2 class="section-title">Contact</h2>
-            <div class="contact-grid compact">
-                <a href="mailto:suresh2692@gmail.com" class="contact-card contact-email">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm0 2.2v.3l9 5.1 9-5.1v-.3L12 12.2 3 7.2z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">Email</span>
-                    </div>
-                </a>
-                <a href="https://github.com/suresh2692" class="contact-card contact-github" target="_blank" rel="noreferrer">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.34.73-4.04-1.61-4.04-1.61-.53-1.33-1.31-1.69-1.31-1.69-1.07-.75.08-.74.08-.74 1.18.08 1.8 1.22 1.8 1.22 1.05 1.8 2.74 1.28 3.41.98.11-.77.41-1.28.74-1.57-2.66-.3-5.46-1.34-5.46-5.95 0-1.31.47-2.38 1.23-3.22-.13-.3-.54-1.52.12-3.16 0 0 1-.32 3.3 1.23a11.3 11.3 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.67 1.64.26 2.86.13 3.16.76.84 1.22 1.91 1.22 3.22 0 4.62-2.81 5.64-5.49 5.94.43.37.81 1.1.81 2.23v3.3c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">GitHub</span>
-                    </div>
-                </a>
-                <a href="https://in.linkedin.com/in/suresh-kumar-49982064" class="contact-card contact-linkedin" target="_blank" rel="noreferrer">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M20.45 20.45h-3.55v-5.3c0-1.27-.02-2.91-1.78-2.91-1.78 0-2.05 1.39-2.05 2.82v5.39H9.52V9h3.4v1.56h.05c.47-.9 1.62-1.85 3.33-1.85 3.56 0 4.22 2.34 4.22 5.39v6.35ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm-1.78 13.02h3.55V9H3.56v11.45Z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">LinkedIn</span>
-                    </div>
-                </a>
-                <a href="https://twitter.com/suresh2692" class="contact-card contact-twitter" target="_blank" rel="noreferrer">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M17.18 2.25h3.02l-6.6 7.54 7.78 11.96h-6.09l-4.78-7.03-5.48 7.03H2.01l7.05-8.52-7.41-10.98h6.27l4.32 6.52 5.94-6.52Zm-1.06 18.2h1.67L7.96 4.9H6.15l9.97 15.55Z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">Twitter</span>
-                    </div>
-                </a>
-                <a href="https://stackoverflow.com/users/4815313/suresh2692" class="contact-card contact-stackoverflow" target="_blank" rel="noreferrer">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M18.24 21.75v-5.19h2.02V24H3.75v-7.44h2.02v5.19h12.47Zm-9.04-3.67h9.05v-2.02H9.2v2.02Zm.24-4.42 8.84 1.86.42-1.97-8.85-1.86-.41 1.97Zm1.21-4.49 8.19 3.83.84-1.79-8.2-3.82-.83 1.78Zm2.45-4.3 6.72 5.87 1.32-1.51-6.71-5.87-1.33 1.51Zm4.08-4.62-1.63 1.2 5.46 7.35 1.63-1.2-5.46-7.35Z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">Stack Overflow</span>
-                    </div>
-                </a>
-                <a href="http://en.gravatar.com/suresh2692" class="contact-card contact-gravatar" target="_blank" rel="noreferrer">
-                    <span class="contact-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="presentation">
-                            <path d="M11.98 1.5A10.5 10.5 0 1 0 22.5 12a10.5 10.5 0 0 0-10.52-10.5Zm0 18.94A8.44 8.44 0 1 1 20.42 12a8.44 8.44 0 0 1-8.44 8.44Zm-.03-15.61a1 1 0 0 0-1 1v8.94a1 1 0 1 0 2 0V5.83a1 1 0 0 0-1-1Z" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div class="contact-meta">
-                        <span class="label">Gravatar</span>
-                    </div>
-                </a>
+        <section id="contact" class="section" aria-labelledby="contact-title">
+            <div class="section-head">
+                <h2 id="contact-title" class="section-title"><span>Contact</span></h2>
             </div>
-        </section>
 
-        <footer>
-            <p><i>Hitch your wagon to a star.</i></p>
-        </footer>
+            <ul class="contact-grid">
+                <li>
+                    <a class="contact-tile" data-tone="email" data-track="contact:email" href="mailto:suresh2692@gmail.com">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm0 2.2v.3l9 5.1 9-5.1v-.3L12 12.2 3 7.2z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">Email</span>
+                        <span class="contact-arrow" aria-hidden="true">→</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-tile" data-tone="github" data-track="contact:github" href="https://github.com/suresh2692" target="_blank" rel="noopener">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.34.73-4.04-1.61-4.04-1.61-.53-1.33-1.31-1.69-1.31-1.69-1.07-.75.08-.74.08-.74 1.18.08 1.8 1.22 1.8 1.22 1.05 1.8 2.74 1.28 3.41.98.11-.77.41-1.28.74-1.57-2.66-.3-5.46-1.34-5.46-5.95 0-1.31.47-2.38 1.23-3.22-.13-.3-.54-1.52.12-3.16 0 0 1-.32 3.3 1.23a11.3 11.3 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.67 1.64.26 2.86.13 3.16.76.84 1.22 1.91 1.22 3.22 0 4.62-2.81 5.64-5.49 5.94.43.37.81 1.1.81 2.23v3.3c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">GitHub</span>
+                        <span class="contact-arrow" aria-hidden="true">↗</span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-tile" data-tone="linkedin" data-track="contact:linkedin" href="https://in.linkedin.com/in/suresh-kumar-49982064" target="_blank" rel="noopener">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.3c0-1.27-.02-2.91-1.78-2.91-1.78 0-2.05 1.39-2.05 2.82v5.39H9.52V9h3.4v1.56h.05c.47-.9 1.62-1.85 3.33-1.85 3.56 0 4.22 2.34 4.22 5.39v6.35ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm-1.78 13.02h3.55V9H3.56v11.45Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">LinkedIn</span>
+                        <span class="contact-arrow" aria-hidden="true">↗</span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-tile" data-tone="x" data-track="contact:x" href="https://twitter.com/suresh2692" target="_blank" rel="noopener">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M17.18 2.25h3.02l-6.6 7.54 7.78 11.96h-6.09l-4.78-7.03-5.48 7.03H2.01l7.05-8.52-7.41-10.98h6.27l4.32 6.52 5.94-6.52Zm-1.06 18.2h1.67L7.96 4.9H6.15l9.97 15.55Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">X (Twitter)</span>
+                        <span class="contact-arrow" aria-hidden="true">↗</span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-tile" data-tone="stackoverflow" data-track="contact:stackoverflow" href="https://stackoverflow.com/users/4815313/suresh2692" target="_blank" rel="noopener">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M18.24 21.75v-5.19h2.02V24H3.75v-7.44h2.02v5.19h12.47Zm-9.04-3.67h9.05v-2.02H9.2v2.02Zm.24-4.42 8.84 1.86.42-1.97-8.85-1.86-.41 1.97Zm1.21-4.49 8.19 3.83.84-1.79-8.2-3.82-.83 1.78Zm2.45-4.3 6.72 5.87 1.32-1.51-6.71-5.87-1.33 1.51Zm4.08-4.62-1.63 1.2 5.46 7.35 1.63-1.2-5.46-7.35Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">Stack Overflow</span>
+                        <span class="contact-arrow" aria-hidden="true">↗</span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="contact-tile" data-tone="gravatar" data-track="contact:gravatar" href="https://en.gravatar.com/suresh2692" target="_blank" rel="noopener">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M11.98 1.5A10.5 10.5 0 1 0 22.5 12a10.5 10.5 0 0 0-10.52-10.5Zm0 18.94A8.44 8.44 0 1 1 20.42 12a8.44 8.44 0 0 1-8.44 8.44Zm-.03-15.61a1 1 0 0 0-1 1v8.94a1 1 0 1 0 2 0V5.83a1 1 0 0 0-1-1Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="contact-label">Gravatar</span>
+                        <span class="contact-arrow" aria-hidden="true">↗</span>
+                        <span class="sr-only"> (opens in new tab)</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
     </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p class="footer-quote">Hitch your wagon to a star.</p>
+            <p class="footer-meta mono-label">
+                <span>© <span id="year">2026</span> Suresh Kumar</span>
+            </p>
+        </div>
+    </footer>
+
     <script>
         // Analytics API on the home server, published through Tailscale Funnel (see deploy/).
-        window.ANALYTICS_ENDPOINT = window.ANALYTICS_ENDPOINT || 'https://lenovo.laperm-gila.ts.net';
+        // For local testing only: a page served from localhost can use ?api=http://localhost:<port>.
+        (() => {
+            const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+            const api = new URLSearchParams(location.search).get('api') || '';
+            const override = local && /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(api) ? api : '';
+            window.ANALYTICS_ENDPOINT = override || window.ANALYTICS_ENDPOINT || 'https://lenovo.laperm-gila.ts.net';
+        })();
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" integrity="sha512-GO/J9HkWdW0pP4G7sq+bnoMx29Z8b75sTK8Ojix3YjrcQii33t6FBX1XhPmMu4t8Wc0u6w6dZ7zK6Y0C2hcK4w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="js/analytics.js"></script>
